@@ -1,4 +1,18 @@
-export type Direction = 'NORTH' | 'SOUTH' | 'EAST' | 'WEST';
+export const DIRECTIONS = {
+  NORTH: 'NORTH',
+  SOUTH: 'SOUTH',
+  EAST: 'EAST',
+  WEST: 'WEST'
+} as const;
+
+export type Direction = typeof DIRECTIONS[keyof typeof DIRECTIONS];
+
+export const DIRECTION_VALUES: readonly Direction[] = [
+  DIRECTIONS.NORTH,
+  DIRECTIONS.SOUTH,
+  DIRECTIONS.EAST,
+  DIRECTIONS.WEST
+] as const;
 
 export interface Position {
   x: number;
@@ -12,4 +26,10 @@ export type Command =
   | { type: 'LEFT' }
   | { type: 'RIGHT' }
   | { type: 'REPORT' };
+
+export interface CommandResult {
+  success: boolean;
+  output?: string;
+  error?: string;
+}
 

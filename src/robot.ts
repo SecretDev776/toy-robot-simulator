@@ -1,9 +1,22 @@
-import { Direction, Position } from './types';
+import { Direction, Position, DIRECTIONS } from './types';
+
+const LEFT_ROTATION_MAP: Record<Direction, Direction> = {
+  [DIRECTIONS.NORTH]: DIRECTIONS.WEST,
+  [DIRECTIONS.WEST]: DIRECTIONS.SOUTH,
+  [DIRECTIONS.SOUTH]: DIRECTIONS.EAST,
+  [DIRECTIONS.EAST]: DIRECTIONS.NORTH
+};
+
+const RIGHT_ROTATION_MAP: Record<Direction, Direction> = {
+  [DIRECTIONS.NORTH]: DIRECTIONS.EAST,
+  [DIRECTIONS.EAST]: DIRECTIONS.SOUTH,
+  [DIRECTIONS.SOUTH]: DIRECTIONS.WEST,
+  [DIRECTIONS.WEST]: DIRECTIONS.NORTH
+};
 
 export class Robot {
   private position: Position | null = null;
-  private readonly tableSize = 5; 
-
+  private readonly tableSize = 5;
 
   place(x: number, y: number, facing: Direction): boolean {
     if (this.isValidPosition(x, y)) {
@@ -13,10 +26,9 @@ export class Robot {
     return false;
   }
 
-
-  move(): void {
+  move(): boolean {
     if (!this.position) {
-      return; 
+      return false;
     }
 
     const { x, y, facing } = this.position;
@@ -24,74 +36,54 @@ export class Robot {
     let newY = y;
 
     switch (facing) {
-      case 'NORTH':
+      case DIRECTIONS.NORTH:
         newY += 1;
         break;
-      case 'SOUTH':
+      case DIRECTIONS.SOUTH:
         newY -= 1;
         break;
-      case 'EAST':
+      case DIRECTIONS.EAST:
         newX += 1;
         break;
-      case 'WEST':
+      case DIRECTIONS.WEST:
         newX -= 1;
         break;
     }
 
-
     if (this.isValidPosition(newX, newY)) {
       this.position.x = newX;
       this.position.y = newY;
+      return true;
     }
-   
+    return false;
   }
 
-
-  left(): void {
+  left(): boolean {
     if (!this.position) {
-      return; 
+      return false;
     }
-
-    const rotationMap: Record<Direction, Direction> = {
-      'NORTH': 'WEST',
-      'WEST': 'SOUTH',
-      'SOUTH': 'EAST',
-      'EAST': 'NORTH'
-    };
-
-    this.position.facing = rotationMap[this.position.facing];
+    this.position.facing = LEFT_ROTATION_MAP[this.position.facing];
+    return true;
   }
 
-
-  right(): void {
+  right(): boolean {
     if (!this.position) {
-      return; 
+      return false;
     }
-
-    const rotationMap: Record<Direction, Direction> = {
-      'NORTH': 'EAST',
-      'EAST': 'SOUTH',
-      'SOUTH': 'WEST',
-      'WEST': 'NORTH'
-    };
-
-    this.position.facing = rotationMap[this.position.facing];
+    this.position.facing = RIGHT_ROTATION_MAP[this.position.facing];
+    return true;
   }
-
 
   report(): string | null {
     if (!this.position) {
-      return null; 
+      return null;
     }
-
     return `${this.position.x},${this.position.y},${this.position.facing}`;
   }
-
 
   isPlaced(): boolean {
     return this.position !== null;
   }
-
 
   private isValidPosition(x: number, y: number): boolean {
     return x >= 0 && x < this.tableSize && y >= 0 && y < this.tableSize;
